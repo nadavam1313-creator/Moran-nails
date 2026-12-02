@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4d6d6">
+<title>Moran Nails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender, feminine studio, calm and airy
+   IDEA a boutique salon's appointment card and polish shelf
+   PICTURE three gel polish bottles in pink shades on a cream shelf, with the script name above
+   COLOUR cream ground, blush and rose pinks, one deep rose accent
+   TYPE Great Vibes for the name, Assistant for Hebrew text
+   LAYOUT hero band with name + bottles, services row, booking in one calm column; stacks on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4ec,#231a1c);--card:light-dark(#fffaf5,#2f2326);--ink:light-dark(#3b2a2e,#f6e9e4);--soft:light-dark(#7d6468,#c9b0b2);
+--blush:light-dark(#f4d6d6,#4a3034);--pink:light-dark(#e7a9b2,#d98d9a);--rose:light-dark(#b5546a,#f0a3b2);--line:light-dark(#ecdcd2,#45343a);--cream2:light-dark(#f3e6d8,#2a1f22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:10px max(5vw,16px)}
+.logo{font-family:"Great Vibes",cursive;font-size:34px;color:var(--rose);text-decoration:none;line-height:1;direction:ltr}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:99px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+nav a.on{background:var(--blush);color:var(--rose)}
+.hero{background:linear-gradient(180deg,var(--blush),var(--bg));overflow:hidden}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.name{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(64px,11vw,132px);line-height:1;color:var(--rose);margin:0;direction:ltr;text-align:right}
+.tag{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:8px 0 6px}
+.sub{color:var(--soft);max-width:34em;margin:0 0 22px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:99px;padding:12px 26px;min-height:46px;cursor:pointer;background:var(--rose);color:light-dark(#fff,#2a1d20)}
+.btn.wa{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#25d366;color:#0b2a16;margin:4px 0 8px}
+.btn.ghost{background:transparent;color:var(--rose);box-shadow:inset 0 0 0 1.5px var(--rose)}
+.btn.sm{padding:8px 16px;min-height:40px;font-size:15px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.shelf{width:100%;height:auto;display:block;max-height:360px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0 0 22px}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:right;font:inherit;color:inherit}
+.sc:hover{border-color:var(--pink)}
+.sc svg{width:52px;height:52px}
+.sc b{font-size:19px;line-height:1.3}.sc .pr{font-size:24px;font-weight:800;color:var(--rose)}.sc span{color:var(--soft);font-size:15px}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.dcard b{font-size:18px}.part{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.part>.muted:first-child{width:3.2em}.part .chip{padding:8px 12px;min-height:40px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;white-space:nowrap}
+.pill b{color:var(--rose)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px);max-width:720px;margin-inline:auto}
+.step{margin-bottom:24px}.step h3{margin:0 0 10px;font-size:19px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--rose);background:var(--blush);color:var(--rose);font-weight:700}
+.chip small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.dates .chip{flex:none;text-align:center;min-width:72px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.empty{color:var(--soft);background:var(--cream2);border-radius:14px;padding:14px}
+label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sum{background:var(--blush);border-radius:16px;padding:14px 18px;margin:16px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--bg)}
+.item .t{font-size:22px;font-weight:800;color:var(--rose);white-space:nowrap}
+.muted{color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.wk{display:flex;flex-direction:column;gap:10px}.wd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}.win{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.win input[type=time]{width:112px;padding:8px 10px}
+.wk input[type=time]{padding:8px 10px}
+.day{border-top:1px solid var(--line);padding:12px 0}
+.day h4{margin:0 0 6px;font-size:17px}
+.modal{position:fixed;inset:0;background:rgba(40,20,25,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.modal .panel{width:100%;max-width:440px}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--soft);font-size:15px}
+footer .logo{font-size:30px}
+.view{display:none}.view.on{display:block}
+@media(prefers-reduced-motion:no-preference){.drip{animation:drip 3.2s ease-in-out infinite}@keyframes drip{0%,60%{transform:translateY(0);opacity:1}90%{transform:translateY(26px);opacity:0}100%{opacity:0}}}
+@media(max-width:820px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr}.name{text-align:center}.hero .txt{text-align:center}.sub{margin-inline:auto}nav a{padding:8px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="logo" href="#home">Moran Nails</a>
+<nav id="nav"><a href="#home" data-v="home">בית</a><a href="#book" data-v="book">הזמנת תור</a><a href="#mine" data-v="mine">התורים שלי</a><a href="#admin" data-v="admin" id="navAdmin" hidden>ניהול</a></nav>
+</div></header>
+
+<div id="setupMsg" class="band" hidden><div class="panel"><h2>כמעט מוכן</h2><p class="lead">צריך להדביק את פרטי החיבור ל-Firebase בראש הקוד (firebaseConfig) ואת המייל של מורן (ADMIN_EMAILS). ההוראות נמצאות בהודעה מ-Claude.</p></div></div>
+
+<main>
+<section class="view" id="v-home">
+<div class="hero band"><div class="wrap hgrid">
+<div class="txt">
+<h1 class="name">Moran Nails</h1>
+<p class="tag">סטודיו לציפורניים של מורן</p>
+<p class="sub">לק ג'ל, בנייה ומילוי באווירה רגועה ונעימה. בוחרות טיפול, יום ושעה, והתור שמור לך.</p>
+<div class="row" style="justify-content:inherit"><button class="btn" data-go="book">לקביעת תור</button><button class="btn ghost" data-go="mine">התורים שלי</button></div>
+</div>
+<svg class="shelf" viewBox="0 0 420 330" aria-hidden="true">
+<defs>
+<linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#f3b9c3"/><stop offset="1" stop-color="#d9798c"/></linearGradient>
+<linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#f8d9d4"/><stop offset="1" stop-color="#e6aeaa"/></linearGradient>
+<linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#d8788e"/><stop offset="1" stop-color="#a84861"/></linearGradient>
+<linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#5a4247"/><stop offset="1" stop-color="#2f2226"/></linearGradient>
+<g id="bt"><rect x="-38" y="0" width="76" height="96" rx="22"/><rect x="-30" y="8" width="10" height="72" rx="5" fill="#fff" opacity=".45"/></g>
+</defs>
+<ellipse cx="210" cy="300" rx="190" ry="18" fill="var(--pink)" opacity=".25"/>
+<circle cx="320" cy="90" r="70" fill="var(--blush)" opacity=".9"/>
+<circle cx="90" cy="120" r="46" fill="var(--blush)" opacity=".7"/>
+<g transform="translate(110 196)"><rect x="-14" y="-74" width="28" height="78" rx="6" fill="url(#cap)"/><rect x="-10" y="-70" width="5" height="66" rx="2" fill="#fff" opacity=".2"/><use href="#bt" fill="url(#g2)"/></g>
+<g transform="translate(215 168) scale(1.28)"><rect x="-14" y="-80" width="28" height="84" rx="6" fill="url(#cap)"/><rect x="-10" y="-76" width="5" height="72" rx="2" fill="#fff" opacity=".2"/><use href="#bt" fill="url(#g1)"/></g>
+<g transform="translate(322 204)"><rect x="-14" y="-70" width="28" height="74" rx="6" fill="url(#cap)"/><rect x="-10" y="-66" width="5" height="62" rx="2" fill="#fff" opacity=".2"/><use href="#bt" fill="url(#g3)"/></g>
+<path class="drip" d="M262 120c0 8-10 12-10 20a10 10 0 0 0 20 0c0-8-10-12-10-20z" fill="#d9798c" transform="translate(-48 -110)"/>
+<g fill="#e7a9b2" opacity=".8"><ellipse cx="48" cy="262" rx="14" ry="7" transform="rotate(-25 48 262)"/><ellipse cx="380" cy="270" rx="12" ry="6" transform="rotate(30 380 270)"/><ellipse cx="60" cy="40" rx="9" ry="5" transform="rotate(40 60 40)"/></g>
+</svg>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>הטיפולים שלנו</h2>
+<p class="lead">בחרי טיפול ותעברי ישר לבחירת יום ושעה.</p>
+<div class="svc" id="svcCards"></div>
+</div></div>
+
+<div class="band" style="background:var(--cream2)"><div class="wrap">
+<h2>התורים הפנויים הקרובים</h2>
+<p class="lead">השעות הפנויות ללק ג'ל ידיים או רגליים. לחיצה על שעה תתחיל הזמנה, ובמסך ההזמנה אפשר לבחור גם בנייה או מילוי.</p>
+<div class="next" id="nextFree"><p class="empty">טוען שעות…</p></div>
+</div></div>
+</section>
+
+<section class="view band" id="v-book"><div class="panel">
+<h2>הזמנת תור</h2>
+<p class="lead" id="hello"></p>
+<div class="step"><h3>איזה טיפול?</h3><div class="chips" id="bSvc"></div></div>
+<div class="step"><h3>באיזה יום?</h3><div class="dates" id="bDates"></div></div>
+<div class="step"><h3>באיזו שעה?</h3><div class="times" id="bTimes"></div></div>
+<div class="step"><label for="bNote">הערה למורן (לא חובה)</label><input id="bNote" placeholder="למשל: צבע ורוד עדין, הסרה של ג'ל קודם"></div>
+<div class="sum" id="bSum" hidden></div>
+<button class="btn" id="bGo" disabled>אישור התור</button>
+</div></section>
+
+<section class="view band" id="v-done"><div class="panel" style="text-align:center">
+<h2>התור נקבע</h2>
+<div class="sum" id="doneSum"></div>
+<a class="btn wa" id="waBtn" target="_blank" rel="noopener" hidden>שליחת אישור למורן בווטסאפ</a>
+<p class="muted" id="waHint" hidden>מורן כבר רואה את התור ביומן שלה. אפשר גם לשלוח לה הודעה.</p>
+<p class="muted">אפשר לבטל ממסך "התורים שלי".</p>
+<div class="row" style="justify-content:center"><button class="btn" data-go="mine">התורים שלי</button><button class="btn ghost" data-go="home">חזרה לדף הבית</button></div>
+</div></section>
+
+<section class="view band" id="v-mine"><div class="panel">
+<h2>התורים שלי</h2>
+<p class="lead" id="mineWho"></p>
+<div class="list" id="mineList"></div>
+<div class="row" style="margin-top:18px"><button class="btn" data-go="book">תור חדש</button><button class="btn ghost sm" id="logout">יציאה מהחשבון</button></div>
+</div></section>
+
+<section class="view band" id="v-admin"><div class="panel" style="max-width:860px">
+<h2>ניהול - מורן</h2>
+<div id="verify" hidden>
+<p class="lead">כדי לפתוח את מסך הניהול צריך לאמת את המייל. שלחנו לך מייל עם קישור אימות (כדאי לבדוק גם בספאם).</p>
+<div class="row"><button class="btn" id="vDone">כבר אימתתי</button><button class="btn ghost sm" id="vSend">שליחה מחדש</button></div>
+</div>
+<div id="adm" hidden>
+<div class="tabs"><button class="chip" data-t="appts">תורים</button><button class="chip on" data-t="hours">ימים ושעות</button><button class="chip" data-t="set">הגדרות</button></div>
+<div id="t-hours">
+<h3 style="margin:0 0 4px">שבוע קבוע</h3>
+<p class="muted" style="margin:0 0 12px">סמני באילו ימים את עובדת, ולכל יום טווח בוקר וטווח אחה"צ (אפשר להשאיר אחד ריק). התורים נפתחים כל שעה מתחילת הטווח. אחר כך החילי על שבוע או על חודש שלם.</p>
+<div class="wk" id="wk"></div>
+<div class="row" style="margin:16px 0">
+<select id="range" style="max-width:260px"></select>
+<button class="btn sm" id="apply">החלה על התקופה</button>
+</div>
+<h3 style="margin:20px 0 4px">הימים הפתוחים</h3>
+<p class="muted" style="margin:0 0 6px">כאן אפשר לשנות שעות ליום מסוים, להסיר טווח או לסגור את היום. הוספה ליום קיים מוסיפה לו טווח נוסף.</p>
+<div id="days"></div>
+<div class="row" style="margin-top:12px"><input type="date" id="addD" style="max-width:190px"><input type="time" id="addF" value="12:00" style="max-width:130px"><input type="time" id="addT" value="14:00" style="max-width:130px"><button class="btn sm ghost" id="addGo">הוספת שעות</button></div>
+</div>
+<div id="t-appts" hidden><div class="list" id="apptList"></div></div>
+<div id="t-set" hidden>
+<h3 style="margin:0 0 8px">מחיר ומשך לכל טיפול</h3>
+<div class="row muted" style="margin-bottom:6px"><span style="flex:1">טיפול</span><span style="width:110px">מחיר (₪)</span><span style="width:110px">דקות</span></div>
+<div id="durs"></div>
+<label for="waIn">מספר הווטסאפ לקבלת הודעות מלקוחות</label><input id="waIn" type="tel" inputmode="tel" placeholder="050-0000000" style="max-width:220px;direction:ltr;text-align:right">
+<div class="row" style="margin-top:14px"><button class="btn sm" id="saveSet">שמירה</button></div>
+</div>
+</div>
+</div></section>
+</main>
+
+<footer class="band"><a class="logo" href="#home">Moran Nails</a><p style="margin:6px 0 0">סטודיו לציפורניים · קביעת תורים אונליין</p></footer>
+
+<div class="modal" id="auth"><div class="panel">
+<h2 id="aTitle">הרשמה</h2>
+<p class="lead" style="margin-bottom:8px" id="aLead">פעם אחת נרשמים, ומאז נכנסים במייל ובסיסמה.</p>
+<div id="aRegOnly"><label for="aName">שם מלא</label><input id="aName" autocomplete="name">
+<label for="aPhone">טלפון</label><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000"></div>
+<label for="aMail">מייל</label><input id="aMail" type="email" autocomplete="email" style="direction:ltr;text-align:right">
+<label for="aPass">סיסמה</label><input id="aPass" type="password" autocomplete="current-password" placeholder="לפחות 6 תווים">
+<p class="muted" id="aErr" style="color:var(--rose);min-height:1.5em"></p>
+<div class="row"><button class="btn" id="aGo">הרשמה</button><button class="btn ghost sm" id="aX">ביטול</button></div>
+<p class="muted" style="margin:14px 0 0"><a href="#" id="aSwitch" style="color:var(--rose)">כבר רשומה? כניסה</a> · <a href="#" id="aForgot" style="color:var(--rose)">שכחתי סיסמה</a></p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ====== הגדרות - להדביק כאן ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyB58KffzZa8ruFS3zMQd2XScK1gL8WwLdU",
+  authDomain: "moran-nails.firebaseapp.com",
+  projectId: "moran-nails",
+  storageBucket: "moran-nails.firebasestorage.app",
+  messagingSenderId: "565963599215",
+  appId: "1:565963599215:web:5cbde0e98e2fd06bc48c9a"
+};
+const ADMIN_EMAILS = ["moran654600@walla.co.il"]; // המייל של מורן, באותיות קטנות
+/* ================================== */
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,collection,query,where,onSnapshot,writeBatch,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SVC=[
+ {id:'hands',name:"לק ג'ל ידיים",price:100,dur:60,icon:'<path d="M14 44V24a4 4 0 0 1 8 0v-8a4 4 0 0 1 8 0v-2a4 4 0 0 1 8 0v4a4 4 0 0 1 8 0v22c0 8-6 12-14 12h-6c-6 0-12-4-12-8z" fill="#f6dccf"/><rect x="23" y="12" width="6" height="7" rx="3" fill="#d9798c"/><rect x="31" y="10" width="6" height="7" rx="3" fill="#d9798c"/><rect x="39" y="15" width="6" height="7" rx="3" fill="#d9798c"/>'},
+ {id:'feet',name:"לק ג'ל רגליים",price:100,dur:60,icon:'<path d="M18 10c10 0 16 8 16 20s4 14 4 18-4 6-10 6-12-4-12-12 2-12 2-18-4-14 0-14z" fill="#f6dccf"/><circle cx="38" cy="14" r="4" fill="#d9798c"/><circle cx="44" cy="20" r="3.2" fill="#d9798c"/><circle cx="47" cy="27" r="2.8" fill="#d9798c"/>'},
+ {id:'build',name:'בניית ציפורניים בג\'ל / פוליג\'ל',price:250,dur:120,icon:'<path d="M20 50V22c0-8 6-14 12-14s12 6 12 14v28z" fill="#f3b9c3"/><path d="M24 50V24c0-6 4-10 8-10s8 4 8 10v26z" fill="#d9798c"/><rect x="26" y="18" width="4" height="22" rx="2" fill="#fff" opacity=".5"/>'},
+ {id:'fill',name:'מילוי בג\'ל / פוליג\'ל',price:130,dur:90,icon:'<path d="M22 52V26c0-7 4-12 10-12s10 5 10 12v26z" fill="#f6dccf"/><path d="M22 52V36h20v16z" fill="#d9798c"/><path d="M46 10l-6 12M50 18l-8 6" stroke="#b5546a" stroke-width="3" stroke-linecap="round"/>'}
+];
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const toM=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const nice=s=>{const d=parse(s);return 'יום '+DAYS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ils=n=>'₪'+n;
+const today=()=>iso(new Date());
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
+
+if(firebaseConfig.apiKey.startsWith('PASTE')){$('#setupMsg').hidden=false}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+/* ---- state ---- */
+const W0=[{f:'08:15',t:'10:15'},{f:'19:00',t:'21:00'}];
+const DEF={prices:Object.fromEntries(SVC.map(x=>[x.id,x.price])),durs:Object.fromEntries(SVC.map(x=>[x.id,x.dur])),wa:'054-3323529',
+  tpl:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,{on:i<5,w:W0.map(x=>({...x}))}]))};
+let pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER=null,PROF=null,ADMIN=false,TPL=null;
+const price=id=>SET.prices?.[id]??SVC.find(x=>x.id===id).price;
+const durOf=id=>SET.durs?.[id]||SVC.find(x=>x.id===id).dur;
+const svcName=id=>SVC.find(x=>x.id===id)?.name||id;
+const isAdminMail=u=>!!u&&ADMIN_EMAILS.map(e=>e.toLowerCase().trim()).includes((u.email||'').toLowerCase());
+const waNum=()=>{let d=String(SET.wa||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d.length>=11?d:''};
+const lockId=(d,t)=>d+'_'+t.replace(':','');
+
+/* ---- slots: busy = public locks, each covers one hour ---- */
+function slots(date,svc){
+ const ws=AV[date];if(!ws)return[];
+ const dur=durOf(svc),busy=LOCKS.filter(l=>l.date===date).map(l=>[toM(l.time),toM(l.time)+60]);
+ const now=new Date(),isT=date===today(),nm=now.getHours()*60+now.getMinutes(),out=[];
+ for(const w of ws){const a=toM(w.f),b=toM(w.t);for(let m=a;m+dur<=b;m+=60){if(isT&&m<=nm+30)continue;if(busy.some(([s,e])=>m<e&&m+dur>s))continue;out.push(toT(m))}}
+ return out.sort();
+}
+function lockTimes(date,time,dur){
+ const T=toM(time),set=new Set([time]);
+ for(const w of AV[date]||[]){for(let g=toM(w.f);g<toM(w.t);g+=60){if(g<T+dur&&g+60>T)set.add(toT(g))}}
+ return [...set];
+}
+const openDates=()=>Object.keys(AV).filter(d=>d>=today()).sort();
+
+/* ---- live data ---- */
+onSnapshot(doc(db,'settings','main'),s=>{if(s.exists()){const d=s.data();SET={...structuredClone(DEF),...d,prices:{...DEF.prices,...d.prices},durs:{...DEF.durs,...d.durs}}}render()},e=>console.warn(e));
+onSnapshot(query(collection(db,'avail'),where(documentId(),'>=',today())),s=>{AV={};s.forEach(d=>{const w=d.data().w||[];if(w.length)AV[d.id]=w});render()},e=>console.warn(e));
+onSnapshot(query(collection(db,'locks'),where('date','>=',today())),s=>{LOCKS=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e));
+let unMine=null,unAll=null;
+onAuthStateChanged(auth,async u=>{
+ USER=u;PROF=null;ADMIN=false;unMine?.();unAll?.();unMine=unAll=null;MINE=[];ALL=[];
+ if(u){
+  try{const p=await getDoc(doc(db,'users',u.uid));PROF=p.exists()?p.data():(pendingProf||{name:u.email,phone:''})}catch(e){PROF=pendingProf||{name:u.email,phone:''}}
+  unMine=onSnapshot(query(collection(db,'bookings'),where('uid','==',u.uid)),s=>{MINE=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  ADMIN=isAdminMail(u)&&u.emailVerified;
+  if(ADMIN)unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+ }
+ $('#navAdmin').hidden=!isAdminMail(u);
+ const f=after;after=null;if(u&&f)f();else show(location.hash.slice(1)||'home');
+});
+
+/* ---- views ---- */
+const VIEWS=['home','book','done','mine','admin'];let cur='home';
+function show(v){
+ if(!VIEWS.includes(v))v='home';
+ if((v==='mine'||v==='admin')&&!USER){askAuth(()=>show(v));v='home'}
+ if(v==='admin'&&USER&&!isAdminMail(USER))v='home';
+ cur=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='done'&&a.dataset.v==='book')));
+ render();window.scrollTo(0,0);
+}
+function render(){if(cur==='home')renderHome();if(cur==='book')renderBook();if(cur==='mine')renderMine();if(cur==='admin')renderAdmin()}
+function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+/* ---- home ---- */
+function renderHome(){
+ $('#svcCards').innerHTML=SVC.map(x=>`<button class="sc" data-svc="${x.id}"><svg viewBox="0 0 64 64">${x.icon}</svg><b>${x.name}</b><span class="pr">${ils(price(x.id))}</span><span>כ-${durOf(x.id)} דקות</span></button>`).join('');
+ const cards=[];for(const d of openDates()){const ts=slots(d,'hands');if(!ts.length)continue;const am=ts.filter(t=>t<'14:00'),pm=ts.filter(t=>t>='14:00');
+  const part=(n,a)=>`<div class="part"><span class="muted">${n}</span>${a.length?a.map(t=>`<button class="chip" data-d="${d}" data-t="${t}">${t}</button>`).join(''):'<span class="muted">תפוס</span>'}</div>`;
+  cards.push(`<div class="dcard"><b>${nice(d)}</b>${part('בוקר',am)}${part('ערב',pm)}</div>`);if(cards.length>=6)break}
+ $('#nextFree').innerHTML=cards.join('')||'<p class="empty">כרגע אין שעות פנויות. מורן תפתח שעות חדשות בקרוב.</p>';
+}
+const B={svc:null,date:null,time:null};
+$('#svcCards').addEventListener('click',e=>{const c=e.target.closest('[data-svc]');if(!c)return;B.svc=c.dataset.svc;B.date=B.time=null;go('book')});
+$('#nextFree').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;B.svc='hands';B.date=c.dataset.d;B.time=c.dataset.t;go('book')});
+
+/* ---- booking ---- */
+function renderBook(){
+ $('#hello').textContent=PROF?'היי '+String(PROF.name).split(' ')[0]+', בואי נקבע לך תור.':'שלושה צעדים קצרים ואת בפנים.';
+ $('#bSvc').innerHTML=SVC.map(x=>`<button class="chip ${B.svc===x.id?'on':''}" data-s="${x.id}">${x.name}<small>${ils(price(x.id))} · ${durOf(x.id)} דק'</small></button>`).join('');
+ const ds=openDates().filter(d=>!B.svc||slots(d,B.svc).length);if(B.date&&!ds.includes(B.date))B.date=null;
+ $('#bDates').innerHTML=B.svc?(ds.map(d=>{const x=parse(d);return `<button class="chip ${B.date===d?'on':''}" data-d="${d}">${DAYS[x.getDay()]}<small>${x.getDate()}/${x.getMonth()+1}</small></button>`}).join('')||'<p class="empty">אין ימים פנויים לטיפול הזה כרגע.</p>'):'<p class="empty">קודם בוחרים טיפול.</p>';
+ const ts=B.svc&&B.date?slots(B.date,B.svc):[];if(B.time&&!ts.includes(B.time))B.time=null;
+ $('#bTimes').innerHTML=B.date?ts.map(t=>`<button class="chip ${B.time===t?'on':''}" data-t="${t}">${t}</button>`).join(''):'<p class="empty" style="grid-column:1/-1">בחרי יום כדי לראות שעות.</p>';
+ const ok=B.svc&&B.date&&B.time;$('#bGo').disabled=!ok;$('#bSum').hidden=!ok;
+ if(ok)$('#bSum').innerHTML=`<b>${svcName(B.svc)}</b> · ${ils(price(B.svc))}<br>${nice(B.date)} בשעה <b>${B.time}</b> · עד ${toT(toM(B.time)+durOf(B.svc))}`;
+}
+$('#bSvc').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){B.svc=c.dataset.s;B.time=null;renderBook()}});
+$('#bDates').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(c){B.date=c.dataset.d;B.time=null;renderBook()}});
+$('#bTimes').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c){B.time=c.dataset.t;renderBook()}});
+$('#bGo').addEventListener('click',()=>{if(!auth.currentUser)return askAuth(()=>{show('book');book()});book()});
+async function book(){
+ if(!B.svc||!B.date||!B.time)return;
+ if(!slots(B.date,B.svc).includes(B.time)){toast('השעה הזו כבר נתפסה, בחרי שעה אחרת');return renderBook()}
+ const btn=$('#bGo');btn.disabled=true;btn.textContent='שומרת…';
+ const ref=doc(collection(db,'bookings')),dur=durOf(B.svc);
+ const cu=auth.currentUser,pf=PROF||pendingProf||{};
+ const bk={uid:cu.uid,name:pf.name||'',phone:pf.phone||'',email:cu.email,svc:B.svc,price:price(B.svc),date:B.date,time:B.time,dur,note:$('#bNote').value.trim().slice(0,200),created:Date.now()};
+ const batch=writeBatch(db);batch.set(ref,bk);
+ for(const t of lockTimes(B.date,B.time,dur))batch.set(doc(db,'locks',lockId(B.date,t)),{date:B.date,time:t,bid:ref.id});
+ try{await batch.commit()}catch(e){console.warn(e);btn.textContent='אישור התור';toast('השעה נתפסה הרגע, בחרי שעה אחרת');B.time=null;return renderBook()}
+ btn.textContent='אישור התור';
+ $('#doneSum').innerHTML=`<b>${svcName(bk.svc)}</b> · ${ils(bk.price)}<br>${nice(bk.date)} בשעה <b>${bk.time}</b>`;
+ const wa=waNum();$('#waBtn').hidden=$('#waHint').hidden=!wa;
+ if(wa){const msg=`היי מורן, קבעתי תור ב-Moran Nails:\n${svcName(bk.svc)} (${ils(bk.price)})\n${nice(bk.date)} בשעה ${bk.time}\n${bk.name}, ${bk.phone}`+(bk.note?`\nהערה: ${bk.note}`:'');$('#waBtn').href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg)}
+ B.svc=B.date=B.time=null;$('#bNote').value='';go('done');
+}
+async function cancelBooking(b){
+ const batch=writeBatch(db);batch.delete(doc(db,'bookings',b.id));
+ for(const l of LOCKS.filter(l=>l.bid===b.id))batch.delete(doc(db,'locks',l.id));
+ try{await batch.commit();toast('התור בוטל')}catch(e){console.warn(e);toast('לא הצלחנו לבטל, נסי שוב')}
+}
+function cancelBtn(e,list){const c=e.target.closest('[data-x]');if(!c)return;if(!c.dataset.sure){c.dataset.sure=1;c.textContent='לבטל בטוח?';return}const b=list.find(x=>x.id===c.dataset.x);if(b){c.disabled=true;cancelBooking(b)}}
+
+/* ---- auth ---- */
+let after=null,mode='reg';
+function setMode(m){mode=m;const r=m==='reg';$('#aRegOnly').hidden=!r;$('#aTitle').textContent=r?'הרשמה':'כניסה';$('#aGo').textContent=r?'הרשמה':'כניסה';$('#aSwitch').textContent=r?'כבר רשומה? כניסה':'עוד לא רשומה? הרשמה';$('#aLead').textContent=r?'פעם אחת נרשמים, ומאז נכנסים במייל ובסיסמה.':'כניסה עם המייל והסיסמה שבחרת.';$('#aPass').autocomplete=r?'new-password':'current-password';$('#aErr').textContent=''}
+function askAuth(fn){after=fn;setMode('reg');$('#auth').classList.add('on')}
+$('#aX').addEventListener('click',()=>{after=null;$('#auth').classList.remove('on')});
+$('#aSwitch').addEventListener('click',e=>{e.preventDefault();setMode(mode==='reg'?'login':'reg')});
+$('#aForgot').addEventListener('click',async e=>{e.preventDefault();const m=$('#aMail').value.trim();if(!m)return $('#aErr').textContent='כתבי קודם את המייל';try{await sendPasswordResetEmail(auth,m);$('#aErr').textContent='שלחנו מייל לאיפוס סיסמה'}catch(er){$('#aErr').textContent=errMsg(er)}});
+const errMsg=e=>({'auth/email-already-in-use':'המייל הזה כבר רשום. לחצי "כניסה".','auth/invalid-email':'המייל לא תקין','auth/weak-password':'סיסמה של 6 תווים לפחות','auth/invalid-credential':'מייל או סיסמה לא נכונים','auth/user-not-found':'המייל לא רשום','auth/wrong-password':'סיסמה לא נכונה','auth/too-many-requests':'יותר מדי ניסיונות, נסי שוב בעוד כמה דקות'}[e.code]||'משהו השתבש, נסי שוב');
+$('#aGo').addEventListener('click',async()=>{
+ const mail=$('#aMail').value.trim(),pass=$('#aPass').value,btn=$('#aGo');$('#aErr').textContent='';
+ try{
+  btn.disabled=true;
+  if(mode==='reg'){
+   const name=$('#aName').value.trim(),phone=$('#aPhone').value.trim();
+   if(name.length<2){btn.disabled=false;return $('#aErr').textContent='מה השם שלך?'}
+   if(phone.replace(/\D/g,'').length<9){btn.disabled=false;return $('#aErr').textContent='צריך מספר טלפון תקין'}
+   const fn=after;after=null;pendingProf={name,phone};
+   const c=await createUserWithEmailAndPassword(auth,mail,pass);
+   await setDoc(doc(db,'users',c.user.uid),{name,phone,email:mail});PROF={name,phone};
+   if(isAdminMail(c.user))await sendEmailVerification(c.user);
+   toast('ברוכה הבאה, '+name.split(' ')[0]);$('#auth').classList.remove('on');fn?fn():show(location.hash.slice(1)||'home');
+  }else{await signInWithEmailAndPassword(auth,mail,pass);$('#auth').classList.remove('on');toast('שמחות לראות אותך שוב')}
+ }catch(e){$('#aErr').textContent=errMsg(e)}finally{btn.disabled=false}
+});
+$('#logout').addEventListener('click',async()=>{await signOut(auth);go('home')});
+
+/* ---- mine ---- */
+function renderMine(){
+ if(!USER)return;$('#mineWho').textContent=(PROF?.name||'')+' · '+(PROF?.phone||USER.email);
+ const l=MINE.filter(b=>b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('#mineList').innerHTML=l.map(b=>`<div class="item"><div><span class="t">${b.time}</span> <b>${nice(b.date)}</b><div class="muted">${svcName(b.svc)} · ${ils(b.price??price(b.svc))}${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`).join('')||'<p class="empty">אין לך תורים קרובים.</p>';
+}
+$('#mineList').addEventListener('click',e=>cancelBtn(e,MINE));
+
+/* ---- admin ---- */
+function renderAdmin(){
+ if(!USER||!isAdminMail(USER))return;
+ $('#verify').hidden=ADMIN;$('#adm').hidden=!ADMIN;if(!ADMIN)return;
+ if(!TPL)TPL=structuredClone(SET.tpl||DEF.tpl);
+ if(!document.activeElement||!document.activeElement.closest('#wk'))$('#wk').innerHTML=DAYS.map((n,i)=>{const w=TPL[i]||{on:false,w:[]},v=k=>w.w?.[k]||{f:'',t:''};
+  return `<div class="wd"><label style="margin:0;display:flex;gap:8px;align-items:center;min-width:80px"><input type="checkbox" data-on="${i}" ${w.on?'checked':''} style="width:22px;height:22px">${n}</label>${[0,1].map(k=>`<span class="win"><span class="muted">${k?'אחה"צ':'בוקר'}</span><input type="time" data-w="${i}|${k}|f" value="${v(k).f}" aria-label="${n} משעה"><span>עד</span><input type="time" data-w="${i}|${k}|t" value="${v(k).t}" aria-label="${n} עד שעה"></span>`).join('')}</div>`}).join('');
+ const t=new Date(),sun=addDays(t,-t.getDay()),opts=[['w0','השבוע הנוכחי'],['w1','השבוע הבא'],['w01','השבוע הזה והבא']];
+ for(let k=0;k<3;k++){const m=new Date(t.getFullYear(),t.getMonth()+k,1);opts.push(['m'+k,'כל חודש '+m.toLocaleDateString('he-IL',{month:'long',year:'numeric'})])}
+ const rv=$('#range').value;$('#range').innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');if(rv)$('#range').value=rv;$('#range')._sun=sun;
+ if(!document.activeElement||!document.activeElement.closest('#days'))$('#days').innerHTML=openDates().map(d=>{const n=ALL.filter(b=>b.date===d).length;return `<div class="day"><div class="row" style="justify-content:space-between"><div><b>${nice(d)}</b> <span class="muted">${n?n+' תורים':'אין תורים עדיין'}</span></div><button class="btn ghost sm" data-close="${d}">סגירת היום</button></div><div class="row" style="margin-top:6px">${AV[d].map((w,k)=>`<span class="win"><input type="time" data-dw="${d}|${k}|f" value="${w.f}"><span>עד</span><input type="time" data-dw="${d}|${k}|t" value="${w.t}"><button class="btn ghost sm" data-rmw="${d}|${k}">הסרה</button></span>`).join('')}</div></div>`}).join('')||'<p class="empty">אין ימים פתוחים. הגדירי שבוע קבוע ולחצי "החלה על התקופה".</p>';
+ const bs=[...ALL].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));let last='';
+ $('#apptList').innerHTML=bs.map(b=>{const h=b.date!==last?`<h4 style="margin:12px 0 0">${nice(b.date)}</h4>`:'';last=b.date;return h+`<div class="item"><div><span class="t">${b.time}</span> <b>${esc(b.name)}</b> <a class="muted" href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a><div class="muted">${svcName(b.svc)} · ${ils(b.price??price(b.svc))} · ${b.dur} דק'${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`}).join('')||'<p class="empty">אין תורים קרובים.</p>';
+ if(!document.activeElement||!document.activeElement.closest('#t-set')){
+  $('#durs').innerHTML=SVC.map(x=>`<div class="row" style="margin-bottom:8px"><span style="flex:1">${x.name}</span><input type="number" min="0" step="5" data-price="${x.id}" value="${price(x.id)}" style="max-width:110px" aria-label="מחיר"><input type="number" min="15" step="15" data-dur="${x.id}" value="${durOf(x.id)}" style="max-width:110px" aria-label="דקות"></div>`).join('');
+  $('#waIn').value=SET.wa||'';
+ }
+}
+$('#vSend').addEventListener('click',async()=>{try{await sendEmailVerification(USER);toast('נשלח מייל אימות')}catch(e){toast(errMsg(e))}});
+$('#vDone').addEventListener('click',async()=>{await USER.reload();await USER.getIdToken(true);if(auth.currentUser.emailVerified){ADMIN=true;unAll?.();unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));render()});render();toast('המסך פתוח')}else toast('המייל עוד לא אומת')});
+$$('.tabs .chip').forEach(b=>b.addEventListener('click',()=>{$$('.tabs .chip').forEach(x=>x.classList.toggle('on',x===b));['hours','appts','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t)}));
+$('#wk').addEventListener('change',e=>{const el=e.target;if(el.dataset.on)TPL[el.dataset.on].on=el.checked;if(el.dataset.w){const[i,k,j]=el.dataset.w.split('|');const w=TPL[i].w||(TPL[i].w=[]);while(w.length<=+k)w.push({f:'',t:''});w[+k][j]=el.value}});
+$('#apply').addEventListener('click',async()=>{
+ const v=$('#range').value,t=new Date(),sun=$('#range')._sun;let from,to;
+ if(v[0]==='w'){from=v==='w1'?addDays(sun,7):sun;to=addDays(v==='w0'?sun:addDays(sun,7),6)}else{const k=+v.slice(1);from=new Date(t.getFullYear(),t.getMonth()+k,1);to=new Date(t.getFullYear(),t.getMonth()+k+1,0)}
+ const batch=writeBatch(db);let n=0;
+ batch.set(doc(db,'settings','main'),{tpl:TPL},{merge:true});
+ for(let d=new Date(from);d<=to;d=addDays(d,1)){const s=iso(d);if(s<today())continue;const w=TPL[d.getDay()],ws=(w.w||[]).filter(x=>x.f&&x.t&&toM(x.t)>toM(x.f));
+  if(w.on&&ws.length){batch.set(doc(db,'avail',s),{w:ws});n++}else if(!ALL.some(b=>b.date===s))batch.delete(doc(db,'avail',s))}
+ try{await batch.commit();toast(n+' ימים נפתחו לתורים')}catch(e){console.warn(e);toast('השמירה נכשלה')}
+});
+const saveDay=async(d,ws)=>{try{await setDoc(doc(db,'avail',d),{w:ws})}catch(e){toast('השמירה נכשלה')}};
+$('#days').addEventListener('change',e=>{const el=e.target;if(!el.dataset.dw)return;const[d,k,j]=el.dataset.dw.split('|');const ws=AV[d].map(x=>({...x}));ws[+k][j]=el.value;saveDay(d,ws).then(()=>toast('השעות עודכנו'))});
+$('#days').addEventListener('click',async e=>{
+ const r=e.target.closest('[data-rmw]');if(r){const[d,k]=r.dataset.rmw.split('|');const ws=AV[d].filter((_,i)=>i!==+k);await saveDay(d,ws);return}
+ const c=e.target.closest('[data-close]');if(!c)return;const d=c.dataset.close;
+ if(ALL.some(b=>b.date===d)&&!c.dataset.sure){c.dataset.sure=1;c.textContent='יש תורים ביום הזה. לסגור בכל זאת?';return}
+ await saveDay(d,[]);toast('היום נסגר');
+});
+$('#addGo').addEventListener('click',async()=>{const d=$('#addD').value,f=$('#addF').value,t=$('#addT').value;if(!d||toM(t)<=toM(f))return toast('בחרי תאריך ושעות תקינות');const ws=[...(AV[d]||[]),{f,t}].sort((a,b)=>a.f.localeCompare(b.f));await saveDay(d,ws);toast('השעות נוספו')});
+$('#apptList').addEventListener('click',e=>cancelBtn(e,ALL));
+$('#saveSet').addEventListener('click',async()=>{
+ const prices={},durs={};$$('[data-price]').forEach(i=>{if(i.value!=='')prices[i.dataset.price]=Math.max(0,+i.value)});$$('[data-dur]').forEach(i=>{const v=+i.value;if(v>=15)durs[i.dataset.dur]=v});
+ const wa=$('#waIn').value.trim();
+ try{await setDoc(doc(db,'settings','main'),{prices,durs,wa},{merge:true});toast('נשמר')}catch(e){toast('השמירה נכשלה')}
+});
+
+$('#v-home').classList.add('on');renderHome();
+</script>
+</body>
+</html>
