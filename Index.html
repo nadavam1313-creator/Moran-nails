@@ -222,6 +222,7 @@ const firebaseConfig = {
   appId: "1:565963599215:web:5cbde0e98e2fd06bc48c9a"
 };
 const ADMIN_EMAILS = ["moran654600@walla.co.il"]; // המייל של מורן, באותיות קטנות
+const ADMIN_UIDS = ["zeONMg7QN4NU3DC8WqJe1PD4rja2"]; // החשבון של מורן ב-Firebase
 /* ================================== */
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -258,7 +259,7 @@ let pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER
 const price=id=>SET.prices?.[id]??SVC.find(x=>x.id===id).price;
 const durOf=id=>SET.durs?.[id]||SVC.find(x=>x.id===id).dur;
 const svcName=id=>SVC.find(x=>x.id===id)?.name||id;
-const isAdminMail=u=>!!u&&ADMIN_EMAILS.map(e=>e.toLowerCase().trim()).includes((u.email||'').toLowerCase());
+const isAdminMail=u=>!!u&&ADMIN_UIDS.includes(u.uid);
 const waNum=()=>{let d=String(SET.wa||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d.length>=11?d:''};
 const lockId=(d,t)=>d+'_'+t.replace(':','');
 
@@ -287,7 +288,7 @@ onAuthStateChanged(auth,async u=>{
  if(u){
   try{const p=await getDoc(doc(db,'users',u.uid));PROF=p.exists()?p.data():(pendingProf||{name:u.email,phone:''})}catch(e){PROF=pendingProf||{name:u.email,phone:''}}
   unMine=onSnapshot(query(collection(db,'bookings'),where('uid','==',u.uid)),s=>{MINE=s.docs.map(d=>({id:d.id,...d.data()}));render()});
-  ADMIN=isAdminMail(u)&&u.emailVerified;
+  ADMIN=isAdminMail(u);
   if(ADMIN)unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));render()});
  }
  $('#navAdmin').hidden=!isAdminMail(u);
@@ -378,7 +379,6 @@ $('#aGo').addEventListener('click',async()=>{
    const fn=after;after=null;pendingProf={name,phone};
    const c=await createUserWithEmailAndPassword(auth,mail,pass);
    await setDoc(doc(db,'users',c.user.uid),{name,phone,email:mail});PROF={name,phone};
-   if(isAdminMail(c.user))await sendEmailVerification(c.user);
    toast('ברוכה הבאה, '+name.split(' ')[0]);$('#auth').classList.remove('on');fn?fn():show(location.hash.slice(1)||'home');
   }else{await signInWithEmailAndPassword(auth,mail,pass);$('#auth').classList.remove('on');toast('שמחות לראות אותך שוב')}
  }catch(e){$('#aErr').textContent=errMsg(e)}finally{btn.disabled=false}
