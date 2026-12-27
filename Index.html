@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4d6d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moran Nails">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Moran Nails</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -107,6 +114,7 @@ footer .logo{font-size:30px}
 <p class="tag">סטודיו לציפורניים של מורן</p>
 <p class="sub">לק ג'ל, בנייה ומילוי באווירה רגועה ונעימה. בוחרות טיפול, יום ושעה, והתור שמור לך.</p>
 <div class="row" style="justify-content:inherit"><button class="btn" data-go="book">לקביעת תור</button><button class="btn ghost" data-go="mine">התורים שלי</button></div>
+<button class="btn ghost sm installBtn" style="margin-top:12px">הוספה למסך הבית</button>
 </div>
 <svg class="shelf" viewBox="0 0 420 330" aria-hidden="true">
 <defs>
@@ -168,7 +176,7 @@ footer .logo{font-size:30px}
 </div></section>
 
 <section class="view band" id="v-admin"><div class="panel" style="max-width:860px">
-<h2>ניהול - מורן</h2>
+<div class="row" style="justify-content:space-between"><h2>ניהול - מורן</h2><button class="btn ghost sm installBtn">הוספה למסך הבית</button></div>
 <div id="verify" hidden>
 <p class="lead">כדי לפתוח את מסך הניהול צריך לאמת את המייל. שלחנו לך מייל עם קישור אימות (כדאי לבדוק גם בספאם).</p>
 <div class="row"><button class="btn" id="vDone">כבר אימתתי</button><button class="btn ghost sm" id="vSend">שליחה מחדש</button></div>
@@ -201,7 +209,7 @@ footer .logo{font-size:30px}
 </div></section>
 </main>
 
-<footer class="band"><a class="logo" href="#home">Moran Nails</a><p style="margin:6px 0 0">סטודיו לציפורניים · קביעת תורים אונליין</p></footer>
+<footer class="band"><a class="logo" href="#home">Moran Nails</a><p style="margin:6px 0 0">סטודיו לציפורניים · קביעת תורים אונליין</p><button class="btn ghost sm installBtn" style="margin-top:10px">הוספה למסך הבית</button></footer>
 
 <div class="modal" id="auth"><div class="panel">
 <h2 id="aTitle">הרשמה</h2>
@@ -213,6 +221,11 @@ footer .logo{font-size:30px}
 <p class="muted" id="aErr" style="color:var(--rose);min-height:1.5em"></p>
 <div class="row"><button class="btn" id="aGo">הרשמה</button><button class="btn ghost sm" id="aX">ביטול</button></div>
 <p class="muted" style="margin:14px 0 0"><a href="#" id="aSwitch" style="color:var(--rose)">כבר רשומה? כניסה</a> · <a href="#" id="aForgot" style="color:var(--rose)">שכחתי סיסמה</a></p>
+</div></div>
+<div class="modal" id="inst"><div class="panel" style="text-align:right">
+<h2>הוספה למסך הבית</h2>
+<div id="instBody"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="instX">הבנתי</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -468,6 +481,25 @@ $('#saveSet').addEventListener('click',async()=>{
  const wa=$('#waIn').value.trim();
  try{await setDoc(doc(db,'settings','main'),{services,wa},{merge:true});DIRTY=false;EDIT=services.map(s=>({...s}));renderEdit();toast('נשמר')}catch(e){toast('השמירה נכשלה')}
 });
+
+/* ---- install to home screen ---- */
+let deferredInstall=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const showInstallBtns=()=>$$('.installBtn').forEach(b=>b.hidden=standalone());
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstallBtns()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;showInstallBtns();toast('האפליקציה נוספה למסך הבית')});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('.installBtn'))return;
+ if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;return}
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);
+ const steps=ios?(safari?['לוחצים על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (ריבוע עם חץ למעלה).','גוללים ובוחרים <b>"הוספה למסך הבית"</b>.','לוחצים <b>"הוסף"</b> למעלה, והאייקון של Moran Nails יופיע במסך הבית.']:['פותחים את הקישור הזה ב-<b>Safari</b> (באייפון אפשר להוסיף למסך הבית רק מ-Safari).','לוחצים על כפתור השיתוף <b>⬆︎</b> ובוחרים <b>"הוספה למסך הבית"</b>.'])
+  :['לוחצים על התפריט <b>⋮</b> בפינה העליונה של הדפדפן.','בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>.','מאשרים, והאייקון של Moran Nails יופיע במסך הבית.'];
+ $('#instBody').innerHTML='<ol style="padding-inline-start:20px;margin:0">'+steps.map(s=>`<li style="margin-bottom:8px">${s}</li>`).join('')+'</ol>';
+ $('#inst').classList.add('on');
+});
+$('#instX').addEventListener('click',()=>$('#inst').classList.remove('on'));
+showInstallBtns();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 $('#v-home').classList.add('on');renderHome();
 </script>

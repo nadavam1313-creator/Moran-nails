@@ -1,0 +1,16 @@
+{
+  "name": "Moran Nails",
+  "short_name": "Moran Nails",
+  "description": "קביעת תורים לסטודיו הציפורניים של מורן",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./Index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf4ec",
+  "theme_color": "#f4d6d6",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
