@@ -43,7 +43,7 @@ nav a.on{background:var(--blush);color:var(--rose)}
 .shelf{width:100%;height:auto;display:block;max-height:360px}
 h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
 .lead{color:var(--soft);margin:0 0 22px}
-.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .sc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:right;font:inherit;color:inherit}
 .sc:hover{border-color:var(--pink)}
 .sc svg{width:52px;height:52px}
@@ -81,6 +81,10 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 14px;b
 .toast.on{opacity:1}
 footer{border-top:1px solid var(--line);text-align:center;color:var(--soft);font-size:15px}
 footer .logo{font-size:30px}
+.svced .se{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,2fr) 100px 100px minmax(0,1.3fr);gap:8px 10px;align-items:end}
+.svced .se label{margin:0 0 4px;font-size:13px;color:var(--soft)}
+.svced .se .acts{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.svced .se{grid-template-columns:1fr 1fr}.svced .se>div:first-child{grid-column:1/-1}}
 .view{display:none}.view.on{display:block}
 @media(prefers-reduced-motion:no-preference){.drip{animation:drip 3.2s ease-in-out infinite}@keyframes drip{0%,60%{transform:translateY(0);opacity:1}90%{transform:translateY(26px);opacity:0}100%{opacity:0}}}
 @media(max-width:820px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -139,7 +143,7 @@ footer .logo{font-size:30px}
 <section class="view band" id="v-book"><div class="panel">
 <h2>הזמנת תור</h2>
 <p class="lead" id="hello"></p>
-<div class="step"><h3>איזה טיפול?</h3><div class="chips" id="bSvc"></div></div>
+<div class="step"><h3>איזה טיפול?</h3><p class="muted" style="margin:-6px 0 10px">אפשר לבחור טיפול לידיים וגם לק ג'ל רגליים באותו תור.</p><div class="chips" id="bSvc"></div></div>
 <div class="step"><h3>באיזה יום?</h3><div class="dates" id="bDates"></div></div>
 <div class="step"><h3>באיזו שעה?</h3><div class="times" id="bTimes"></div></div>
 <div class="step"><label for="bNote">הערה למורן (לא חובה)</label><input id="bNote" placeholder="למשל: צבע ורוד עדין, הסרה של ג'ל קודם"></div>
@@ -186,9 +190,10 @@ footer .logo{font-size:30px}
 </div>
 <div id="t-appts" hidden><div class="list" id="apptList"></div></div>
 <div id="t-set" hidden>
-<h3 style="margin:0 0 8px">מחיר ומשך לכל טיפול</h3>
-<div class="row muted" style="margin-bottom:6px"><span style="flex:1">טיפול</span><span style="width:110px">מחיר (₪)</span><span style="width:110px">דקות</span></div>
-<div id="durs"></div>
+<h3 style="margin:0 0 4px">טיפולים ומחירים</h3>
+<p class="muted" style="margin:0 0 12px">אפשר לשנות שם, מחיר ומשך, להסתיר טיפול זמנית או להוסיף טיפול חדש. השינויים נשמרים בלחיצה על "שמירה" ומופיעים מיד אצל הלקוחות.</p>
+<div id="durs" class="svced"></div>
+<button class="btn sm ghost" id="addSvc" style="margin:4px 0 18px">+ הוספת טיפול</button>
 <label for="waIn">מספר הווטסאפ לקבלת הודעות מלקוחות</label><input id="waIn" type="tel" inputmode="tel" placeholder="050-0000000" style="max-width:220px;direction:ltr;text-align:right">
 <div class="row" style="margin-top:14px"><button class="btn sm" id="saveSet">שמירה</button></div>
 </div>
@@ -255,10 +260,20 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const W0=[{f:'08:15',t:'10:15'},{f:'19:00',t:'21:00'}];
 const DEF={prices:Object.fromEntries(SVC.map(x=>[x.id,x.price])),durs:Object.fromEntries(SVC.map(x=>[x.id,x.dur])),wa:'054-3323529',
   tpl:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,{on:i<5,w:W0.map(x=>({...x}))}]))};
-let pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER=null,PROF=null,ADMIN=false,TPL=null;
-const price=id=>SET.prices?.[id]??SVC.find(x=>x.id===id).price;
-const durOf=id=>SET.durs?.[id]||SVC.find(x=>x.id===id).dur;
-const svcName=id=>SVC.find(x=>x.id===id)?.name||id;
+let DIRTY=false,EDIT=null,pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER=null,PROF=null,ADMIN=false,TPL=null;
+const arr=id=>Array.isArray(id)?id:[id];
+const ICON_GEN='<path d="M32 8l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#d9798c"/><circle cx="48" cy="46" r="4" fill="#f3b9c3"/><circle cx="16" cy="48" r="3" fill="#f3b9c3"/>';
+const GROUPS={hands:'ידיים (בוחרים אחד)',feet:'רגליים (בוחרים אחד)',extra:'תוספת (אפשר לשלב)'};
+const SERV=()=>{const def=SVC.map(x=>({id:x.id,name:x.name,price:SET.prices?.[x.id]??x.price,dur:SET.durs?.[x.id]||x.dur,group:x.id==='feet'?'feet':'hands',on:true}));
+ const list=Array.isArray(SET.services)&&SET.services.length?SET.services:def;
+ return list.map(s=>({...s,icon:SVC.find(x=>x.id===s.id)?.icon||ICON_GEN}))};
+const ACTIVE=()=>SERV().filter(s=>s.on!==false);
+const findS=k=>SERV().find(x=>x.id===k);
+const price=id=>arr(id).reduce((s,k)=>s+(+findS(k)?.price||0),0);
+const durOf=id=>arr(id).reduce((s,k)=>s+(+findS(k)?.dur||0),0);
+const HANDS=['hands','build','fill'];
+const svcName=id=>arr(id).map(k=>findS(k)?.name||'טיפול').join(' + ');
+const bName=b=>b.names||svcName(b.svc);
 const isAdminMail=u=>!!u&&ADMIN_UIDS.includes(u.uid);
 const waNum=()=>{let d=String(SET.wa||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d.length>=11?d:''};
 const lockId=(d,t)=>d+'_'+t.replace(':','');
@@ -279,7 +294,7 @@ function lockTimes(date,time,dur){
 const openDates=()=>Object.keys(AV).filter(d=>d>=today()).sort();
 
 /* ---- live data ---- */
-onSnapshot(doc(db,'settings','main'),s=>{if(s.exists()){const d=s.data();SET={...structuredClone(DEF),...d,prices:{...DEF.prices,...d.prices},durs:{...DEF.durs,...d.durs}}}render()},e=>console.warn(e));
+onSnapshot(doc(db,'settings','main'),s=>{if(!DIRTY)EDIT=null;if(s.exists()){const d=s.data();SET={...structuredClone(DEF),...d,prices:{...DEF.prices,...d.prices},durs:{...DEF.durs,...d.durs}}}render()},e=>console.warn(e));
 onSnapshot(query(collection(db,'avail'),where(documentId(),'>=',today())),s=>{AV={};s.forEach(d=>{const w=d.data().w||[];if(w.length)AV[d.id]=w});render()},e=>console.warn(e));
 onSnapshot(query(collection(db,'locks'),where('date','>=',today())),s=>{LOCKS=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e));
 let unMine=null,unAll=null;
@@ -312,38 +327,38 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 
 /* ---- home ---- */
 function renderHome(){
- $('#svcCards').innerHTML=SVC.map(x=>`<button class="sc" data-svc="${x.id}"><svg viewBox="0 0 64 64">${x.icon}</svg><b>${x.name}</b><span class="pr">${ils(price(x.id))}</span><span>כ-${durOf(x.id)} דקות</span></button>`).join('');
- const cards=[];for(const d of openDates()){const ts=slots(d,'hands');if(!ts.length)continue;const am=ts.filter(t=>t<'14:00'),pm=ts.filter(t=>t>='14:00');
+ $('#svcCards').innerHTML=ACTIVE().map(x=>`<button class="sc" data-svc="${x.id}"><svg viewBox="0 0 64 64">${x.icon}</svg><b>${x.name}</b><span class="pr">${ils(price(x.id))}</span><span>כ-${durOf(x.id)} דקות</span></button>`).join('');
+ const cards=[];for(const d of openDates()){const hs=(ACTIVE().find(s=>s.id==='hands')||ACTIVE()[0])?.id;if(!hs)break;const ts=slots(d,hs);if(!ts.length)continue;const am=ts.filter(t=>t<'14:00'),pm=ts.filter(t=>t>='14:00');
   const part=(n,a)=>`<div class="part"><span class="muted">${n}</span>${a.length?a.map(t=>`<button class="chip" data-d="${d}" data-t="${t}">${t}</button>`).join(''):'<span class="muted">תפוס</span>'}</div>`;
   cards.push(`<div class="dcard"><b>${nice(d)}</b>${part('בוקר',am)}${part('ערב',pm)}</div>`);if(cards.length>=6)break}
  $('#nextFree').innerHTML=cards.join('')||'<p class="empty">כרגע אין שעות פנויות. מורן תפתח שעות חדשות בקרוב.</p>';
 }
-const B={svc:null,date:null,time:null};
-$('#svcCards').addEventListener('click',e=>{const c=e.target.closest('[data-svc]');if(!c)return;B.svc=c.dataset.svc;B.date=B.time=null;go('book')});
-$('#nextFree').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;B.svc='hands';B.date=c.dataset.d;B.time=c.dataset.t;go('book')});
+const B={svc:[],date:null,time:null};
+$('#svcCards').addEventListener('click',e=>{const c=e.target.closest('[data-svc]');if(!c)return;B.svc=[c.dataset.svc];B.date=B.time=null;go('book')});
+$('#nextFree').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;B.svc=[(ACTIVE().find(s=>s.id==='hands')||ACTIVE()[0])?.id].filter(Boolean);B.date=c.dataset.d;B.time=c.dataset.t;go('book')});
 
 /* ---- booking ---- */
 function renderBook(){
  $('#hello').textContent=PROF?'היי '+String(PROF.name).split(' ')[0]+', בואי נקבע לך תור.':'שלושה צעדים קצרים ואת בפנים.';
- $('#bSvc').innerHTML=SVC.map(x=>`<button class="chip ${B.svc===x.id?'on':''}" data-s="${x.id}">${x.name}<small>${ils(price(x.id))} · ${durOf(x.id)} דק'</small></button>`).join('');
- const ds=openDates().filter(d=>!B.svc||slots(d,B.svc).length);if(B.date&&!ds.includes(B.date))B.date=null;
- $('#bDates').innerHTML=B.svc?(ds.map(d=>{const x=parse(d);return `<button class="chip ${B.date===d?'on':''}" data-d="${d}">${DAYS[x.getDay()]}<small>${x.getDate()}/${x.getMonth()+1}</small></button>`}).join('')||'<p class="empty">אין ימים פנויים לטיפול הזה כרגע.</p>'):'<p class="empty">קודם בוחרים טיפול.</p>';
- const ts=B.svc&&B.date?slots(B.date,B.svc):[];if(B.time&&!ts.includes(B.time))B.time=null;
+ $('#bSvc').innerHTML=ACTIVE().map(x=>`<button class="chip ${B.svc.includes(x.id)?'on':''}" data-s="${x.id}">${x.name}<small>${ils(price(x.id))} · ${durOf(x.id)} דק'</small></button>`).join('');
+ const has=B.svc.length>0,ds=openDates().filter(d=>!has||slots(d,B.svc).length);if(B.date&&!ds.includes(B.date))B.date=null;
+ $('#bDates').innerHTML=has?(ds.map(d=>{const x=parse(d);return `<button class="chip ${B.date===d?'on':''}" data-d="${d}">${DAYS[x.getDay()]}<small>${x.getDate()}/${x.getMonth()+1}</small></button>`}).join('')||'<p class="empty">אין ימים פנויים לטיפול הזה כרגע.</p>'):'<p class="empty">קודם בוחרים טיפול.</p>';
+ const ts=has&&B.date?slots(B.date,B.svc):[];if(B.time&&!ts.includes(B.time))B.time=null;
  $('#bTimes').innerHTML=B.date?ts.map(t=>`<button class="chip ${B.time===t?'on':''}" data-t="${t}">${t}</button>`).join(''):'<p class="empty" style="grid-column:1/-1">בחרי יום כדי לראות שעות.</p>';
- const ok=B.svc&&B.date&&B.time;$('#bGo').disabled=!ok;$('#bSum').hidden=!ok;
+ const ok=has&&B.date&&B.time;$('#bGo').disabled=!ok;$('#bSum').hidden=!ok;
  if(ok)$('#bSum').innerHTML=`<b>${svcName(B.svc)}</b> · ${ils(price(B.svc))}<br>${nice(B.date)} בשעה <b>${B.time}</b> · עד ${toT(toM(B.time)+durOf(B.svc))}`;
 }
-$('#bSvc').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){B.svc=c.dataset.s;B.time=null;renderBook()}});
+$('#bSvc').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){const s=c.dataset.s;if(B.svc.includes(s))B.svc=B.svc.filter(x=>x!==s);else{const g=findS(s)?.group;if(g==='hands'||g==='feet')B.svc=B.svc.filter(x=>findS(x)?.group!==g);const L=SERV().map(x=>x.id);B.svc=[...B.svc,s].sort((a,b)=>L.indexOf(a)-L.indexOf(b))}B.time=null;renderBook()}});
 $('#bDates').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(c){B.date=c.dataset.d;B.time=null;renderBook()}});
 $('#bTimes').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c){B.time=c.dataset.t;renderBook()}});
 $('#bGo').addEventListener('click',()=>{if(!auth.currentUser)return askAuth(()=>{show('book');book()});book()});
 async function book(){
- if(!B.svc||!B.date||!B.time)return;
+ if(!B.svc.length||!B.date||!B.time)return;
  if(!slots(B.date,B.svc).includes(B.time)){toast('השעה הזו כבר נתפסה, בחרי שעה אחרת');return renderBook()}
  const btn=$('#bGo');btn.disabled=true;btn.textContent='שומרת…';
  const ref=doc(collection(db,'bookings')),dur=durOf(B.svc);
  const cu=auth.currentUser,pf=PROF||pendingProf||{};
- const bk={uid:cu.uid,name:pf.name||'',phone:pf.phone||'',email:cu.email,svc:B.svc,price:price(B.svc),date:B.date,time:B.time,dur,note:$('#bNote').value.trim().slice(0,200),created:Date.now()};
+ const bk={uid:cu.uid,name:pf.name||'',phone:pf.phone||'',email:cu.email,svc:[...B.svc],names:svcName(B.svc),price:price(B.svc),date:B.date,time:B.time,dur,note:$('#bNote').value.trim().slice(0,200),created:Date.now()};
  const batch=writeBatch(db);batch.set(ref,bk);
  for(const t of lockTimes(B.date,B.time,dur))batch.set(doc(db,'locks',lockId(B.date,t)),{date:B.date,time:t,bid:ref.id});
  try{await batch.commit()}catch(e){console.warn(e);btn.textContent='אישור התור';toast('השעה נתפסה הרגע, בחרי שעה אחרת');B.time=null;return renderBook()}
@@ -351,7 +366,7 @@ async function book(){
  $('#doneSum').innerHTML=`<b>${svcName(bk.svc)}</b> · ${ils(bk.price)}<br>${nice(bk.date)} בשעה <b>${bk.time}</b>`;
  const wa=waNum();$('#waBtn').hidden=$('#waHint').hidden=!wa;
  if(wa){const msg=`היי מורן, קבעתי תור ב-Moran Nails:\n${svcName(bk.svc)} (${ils(bk.price)})\n${nice(bk.date)} בשעה ${bk.time}\n${bk.name}, ${bk.phone}`+(bk.note?`\nהערה: ${bk.note}`:'');$('#waBtn').href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg)}
- B.svc=B.date=B.time=null;$('#bNote').value='';go('done');
+ B.svc=[];B.date=B.time=null;$('#bNote').value='';go('done');
 }
 async function cancelBooking(b){
  const batch=writeBatch(db);batch.delete(doc(db,'bookings',b.id));
@@ -389,7 +404,7 @@ $('#logout').addEventListener('click',async()=>{await signOut(auth);go('home')})
 function renderMine(){
  if(!USER)return;$('#mineWho').textContent=(PROF?.name||'')+' · '+(PROF?.phone||USER.email);
  const l=MINE.filter(b=>b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- $('#mineList').innerHTML=l.map(b=>`<div class="item"><div><span class="t">${b.time}</span> <b>${nice(b.date)}</b><div class="muted">${svcName(b.svc)} · ${ils(b.price??price(b.svc))}${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`).join('')||'<p class="empty">אין לך תורים קרובים.</p>';
+ $('#mineList').innerHTML=l.map(b=>`<div class="item"><div><span class="t">${b.time}</span> <b>${nice(b.date)}</b><div class="muted">${esc(bName(b))} · ${ils(b.price??price(b.svc))}${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`).join('')||'<p class="empty">אין לך תורים קרובים.</p>';
 }
 $('#mineList').addEventListener('click',e=>cancelBtn(e,MINE));
 
@@ -405,9 +420,9 @@ function renderAdmin(){
  const rv=$('#range').value;$('#range').innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');if(rv)$('#range').value=rv;$('#range')._sun=sun;
  if(!document.activeElement||!document.activeElement.closest('#days'))$('#days').innerHTML=openDates().map(d=>{const n=ALL.filter(b=>b.date===d).length;return `<div class="day"><div class="row" style="justify-content:space-between"><div><b>${nice(d)}</b> <span class="muted">${n?n+' תורים':'אין תורים עדיין'}</span></div><button class="btn ghost sm" data-close="${d}">סגירת היום</button></div><div class="row" style="margin-top:6px">${AV[d].map((w,k)=>`<span class="win"><input type="time" data-dw="${d}|${k}|f" value="${w.f}"><span>עד</span><input type="time" data-dw="${d}|${k}|t" value="${w.t}"><button class="btn ghost sm" data-rmw="${d}|${k}">הסרה</button></span>`).join('')}</div></div>`}).join('')||'<p class="empty">אין ימים פתוחים. הגדירי שבוע קבוע ולחצי "החלה על התקופה".</p>';
  const bs=[...ALL].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));let last='';
- $('#apptList').innerHTML=bs.map(b=>{const h=b.date!==last?`<h4 style="margin:12px 0 0">${nice(b.date)}</h4>`:'';last=b.date;return h+`<div class="item"><div><span class="t">${b.time}</span> <b>${esc(b.name)}</b> <a class="muted" href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a><div class="muted">${svcName(b.svc)} · ${ils(b.price??price(b.svc))} · ${b.dur} דק'${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`}).join('')||'<p class="empty">אין תורים קרובים.</p>';
+ $('#apptList').innerHTML=bs.map(b=>{const h=b.date!==last?`<h4 style="margin:12px 0 0">${nice(b.date)}</h4>`:'';last=b.date;return h+`<div class="item"><div><span class="t">${b.time}</span> <b>${esc(b.name)}</b> <a class="muted" href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a><div class="muted">${esc(bName(b))} · ${ils(b.price??price(b.svc))} · ${b.dur} דק'${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`}).join('')||'<p class="empty">אין תורים קרובים.</p>';
  if(!document.activeElement||!document.activeElement.closest('#t-set')){
-  $('#durs').innerHTML=SVC.map(x=>`<div class="row" style="margin-bottom:8px"><span style="flex:1">${x.name}</span><input type="number" min="0" step="5" data-price="${x.id}" value="${price(x.id)}" style="max-width:110px" aria-label="מחיר"><input type="number" min="15" step="15" data-dur="${x.id}" value="${durOf(x.id)}" style="max-width:110px" aria-label="דקות"></div>`).join('');
+  if(!EDIT)EDIT=SERV().map(({icon,...s})=>({...s}));renderEdit();
   $('#waIn').value=SET.wa||'';
  }
 }
@@ -434,10 +449,24 @@ $('#days').addEventListener('click',async e=>{
 });
 $('#addGo').addEventListener('click',async()=>{const d=$('#addD').value,f=$('#addF').value,t=$('#addT').value;if(!d||toM(t)<=toM(f))return toast('בחרי תאריך ושעות תקינות');const ws=[...(AV[d]||[]),{f,t}].sort((a,b)=>a.f.localeCompare(b.f));await saveDay(d,ws);toast('השעות נוספו')});
 $('#apptList').addEventListener('click',e=>cancelBtn(e,ALL));
+function renderEdit(){
+ $('#durs').innerHTML=EDIT.map((s,i)=>`<div class="se" data-i="${i}">
+ <div><label>שם הטיפול</label><input data-f="name" value="${esc(s.name)}" maxlength="60"></div>
+ <div><label>מחיר (₪)</label><input data-f="price" type="number" min="0" step="5" inputmode="numeric" value="${s.price}"></div>
+ <div><label>דקות</label><input data-f="dur" type="number" min="15" step="15" inputmode="numeric" value="${s.dur}"></div>
+ <div><label>סוג</label><select data-f="group">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}" ${s.group===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="acts"><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--ink)"><input type="checkbox" data-f="on" ${s.on!==false?'checked':''} style="width:20px;height:20px">מוצג ללקוחות</label><button class="btn ghost sm" data-del="${i}">מחיקה</button></div></div>`).join('');
+}
+$('#durs').addEventListener('input',e=>{const el=e.target,box=el.closest('.se');if(!box||!el.dataset.f)return;DIRTY=true;const s=EDIT[+box.dataset.i],f=el.dataset.f;s[f]=f==='on'?el.checked:(f==='price'||f==='dur')?+el.value:el.value});
+$('#durs').addEventListener('change',e=>{const el=e.target,box=el.closest('.se');if(box&&el.dataset.f==='on')EDIT[+box.dataset.i].on=el.checked});
+$('#durs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='למחוק בטוח?';return}EDIT.splice(+b.dataset.del,1);DIRTY=true;renderEdit()});
+$('#addSvc').addEventListener('click',()=>{DIRTY=true;EDIT.push({id:'s'+Date.now().toString(36),name:'טיפול חדש',price:100,dur:60,group:'extra',on:true});renderEdit();const ins=$$('#durs .se:last-child input');ins[0]?.focus();ins[0]?.select()});
 $('#saveSet').addEventListener('click',async()=>{
- const prices={},durs={};$$('[data-price]').forEach(i=>{if(i.value!=='')prices[i.dataset.price]=Math.max(0,+i.value)});$$('[data-dur]').forEach(i=>{const v=+i.value;if(v>=15)durs[i.dataset.dur]=v});
+ const services=EDIT.map(s=>({id:s.id,name:String(s.name||'').trim().slice(0,60),price:Math.max(0,+s.price||0),dur:Math.max(15,Math.round((+s.dur||60)/15)*15),group:GROUPS[s.group]?s.group:'extra',on:s.on!==false}));
+ if(services.some(s=>!s.name))return toast('לכל טיפול צריך שם');
+ if(!services.some(s=>s.on))return toast('צריך לפחות טיפול אחד מוצג');
  const wa=$('#waIn').value.trim();
- try{await setDoc(doc(db,'settings','main'),{prices,durs,wa},{merge:true});toast('נשמר')}catch(e){toast('השמירה נכשלה')}
+ try{await setDoc(doc(db,'settings','main'),{services,wa},{merge:true});DIRTY=false;EDIT=services.map(s=>({...s}));renderEdit();toast('נשמר')}catch(e){toast('השמירה נכשלה')}
 });
 
 $('#v-home').classList.add('on');renderHome();
