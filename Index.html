@@ -334,6 +334,7 @@ onAuthStateChanged(auth,async u=>{
   try{const p=await getDoc(doc(db,'users',u.uid));PROF=p.exists()?p.data():(pendingProf||{name:u.email,phone:''})}catch(e){PROF=pendingProf||{name:u.email,phone:''}}
   unMine=onSnapshot(query(collection(db,'bookings'),where('uid','==',u.uid)),s=>{MINE=s.docs.map(d=>({id:d.id,...d.data()}));render()});
   ADMIN=isAdminMail(u);
+  if(ADMIN&&u.email&&SET.notifyEmail!==u.email)setDoc(doc(db,'settings','main'),{notifyEmail:u.email},{merge:true}).catch(()=>{});
   if(ADMIN)unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));ALLERR='';render()},e=>{console.warn(e);ALLERR='לא הצלחנו לטעון את התורים ('+(e.code||'שגיאה')+'). נסי לרענן את הדף.';render()});
  }
  $('#navAdmin').hidden=!isAdminMail(u);
@@ -406,7 +407,8 @@ async function cancelBooking(b){
 }
 function notifyMoran(title,b){
  if(!EMAILJS.serviceId||!EMAILJS.templateId||!EMAILJS.publicKey)return;
- const params={title,service:bName(b),price:bPrice(b),date:nice(b.date),time:b.time,name:b.name||'',phone:b.phone||'',email:b.email||'',note:b.note||'-',link:location.origin+location.pathname+'#admin'};
+ const to=SET.notifyEmail||ADMIN_EMAILS[0];if(!to)return;
+ const params={to_email:to,title,service:bName(b),price:bPrice(b),date:nice(b.date),time:b.time,name:b.name||'',phone:b.phone||'',email:b.email||'',note:b.note||'-',link:location.origin+location.pathname+'#admin'};
  fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.serviceId,template_id:EMAILJS.templateId,user_id:EMAILJS.publicKey,template_params:params})}).catch(e=>console.warn('notify',e));
 }
 function cancelBtn(e,list){const c=e.target.closest('[data-x]');if(!c)return;if(!c.dataset.sure){c.dataset.sure=1;c.textContent='לבטל בטוח?';return}const b=list.find(x=>x.id===c.dataset.x);if(b){c.disabled=true;cancelBooking(b)}}
