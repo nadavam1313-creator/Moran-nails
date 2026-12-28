@@ -252,6 +252,8 @@ const firebaseConfig = {
 };
 const ADMIN_EMAILS = ["moran654600@walla.co.il"]; // המייל של מורן, באותיות קטנות
 const ADMIN_UIDS = ["zeONMg7QN4NU3DC8WqJe1PD4rja2"]; // החשבון של מורן ב-Firebase
+// התראה במייל למורן על תור חדש או ביטול (EmailJS). ריק = כבוי
+const EMAILJS = { serviceId: "", templateId: "", publicKey: "" };
 /* ================================== */
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -394,12 +396,18 @@ async function book(){
  $('#doneSum').innerHTML=`<b>${svcName(bk.svc)}</b> · ${bPrice(bk)}<br>${nice(bk.date)} בשעה <b>${bk.time}</b>`;
  const wa=waNum();$('#waBtn').hidden=$('#waHint').hidden=!wa;
  if(wa){const msg=`היי מורן, קבעתי תור ב-Moran Nails:\n${svcName(bk.svc)} (${bPrice(bk)})\n${nice(bk.date)} בשעה ${bk.time}\n${bk.name}, ${bk.phone}`+(bk.note?`\nהערה: ${bk.note}`:'');$('#waBtn').href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg)}
+ notifyMoran('תור חדש',bk);
  B.svc=[];B.date=B.time=null;$('#bNote').value='';go('done');
 }
 async function cancelBooking(b){
  const batch=writeBatch(db);batch.delete(doc(db,'bookings',b.id));
  for(const l of LOCKS.filter(l=>l.bid===b.id))batch.delete(doc(db,'locks',l.id));
- try{await batch.commit();toast('התור בוטל')}catch(e){console.warn(e);toast('לא הצלחנו לבטל, נסי שוב')}
+ try{await batch.commit();toast('התור בוטל');if(!ADMIN)notifyMoran('תור בוטל',b)}catch(e){console.warn(e);toast('לא הצלחנו לבטל, נסי שוב')}
+}
+function notifyMoran(title,b){
+ if(!EMAILJS.serviceId||!EMAILJS.templateId||!EMAILJS.publicKey)return;
+ const params={title,service:bName(b),price:bPrice(b),date:nice(b.date),time:b.time,name:b.name||'',phone:b.phone||'',email:b.email||'',note:b.note||'-',link:location.origin+location.pathname+'#admin'};
+ fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.serviceId,template_id:EMAILJS.templateId,user_id:EMAILJS.publicKey,template_params:params})}).catch(e=>console.warn('notify',e));
 }
 function cancelBtn(e,list){const c=e.target.closest('[data-x]');if(!c)return;if(!c.dataset.sure){c.dataset.sure=1;c.textContent='לבטל בטוח?';return}const b=list.find(x=>x.id===c.dataset.x);if(b){c.disabled=true;cancelBooking(b)}}
 
