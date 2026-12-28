@@ -193,8 +193,8 @@ footer .logo{font-size:30px}
 <div class="row"><button class="btn" id="vDone">כבר אימתתי</button><button class="btn ghost sm" id="vSend">שליחה מחדש</button></div>
 </div>
 <div id="adm" hidden>
-<div class="tabs"><button class="chip" data-t="appts">תורים</button><button class="chip on" data-t="hours">ימים ושעות</button><button class="chip" data-t="set">הגדרות</button></div>
-<div id="t-hours">
+<div class="tabs"><button class="chip on" data-t="appts">תורים</button><button class="chip" data-t="hours">ימים ושעות</button><button class="chip" data-t="set">הגדרות</button></div>
+<div id="t-hours" hidden>
 <h3 style="margin:0 0 4px">שבוע קבוע</h3>
 <p class="muted" style="margin:0 0 12px">סמני באילו ימים את עובדת, ולכל יום טווח בוקר וטווח אחה"צ (אפשר להשאיר אחד ריק). התורים נפתחים כל שעה מתחילת הטווח. אחר כך החילי על שבוע או על חודש שלם.</p>
 <div class="wk" id="wk"></div>
@@ -207,7 +207,7 @@ footer .logo{font-size:30px}
 <div id="days"></div>
 <div class="row" style="margin-top:12px"><input type="date" id="addD" style="max-width:190px"><input type="time" id="addF" value="12:00" style="max-width:130px"><input type="time" id="addT" value="14:00" style="max-width:130px"><button class="btn sm ghost" id="addGo">הוספת שעות</button></div>
 </div>
-<div id="t-appts" hidden><div class="list" id="apptList"></div></div>
+<div id="t-appts"><p class="muted" id="apptInfo" style="margin:0 0 10px"></p><div class="list" id="apptList"></div></div>
 <div id="t-set" hidden>
 <h3 style="margin:0 0 4px">טיפולים ומחירים</h3>
 <p class="muted" style="margin:0 0 12px">אפשר לשנות שם, מחיר ומשך, להוסיף מחיר נוסף למקרים מיוחדים (יוצג כ-₪100 / ₪130), להסתיר טיפול זמנית או להוסיף טיפול חדש. השינויים נשמרים בלחיצה על "שמירה" ומופיעים מיד אצל הלקוחות.</p>
@@ -284,7 +284,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const W0=[{f:'08:15',t:'10:15'},{f:'19:00',t:'21:00'}];
 const DEF={prices:Object.fromEntries(SVC.map(x=>[x.id,x.price])),durs:Object.fromEntries(SVC.map(x=>[x.id,x.dur])),wa:'054-3323529',
   tpl:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,{on:i<5,w:W0.map(x=>({...x}))}]))};
-let DIRTY=false,EDIT=null,pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER=null,PROF=null,ADMIN=false,TPL=null;
+let ALLERR='',DIRTY=false,EDIT=null,pendingProf=null,SET=structuredClone(DEF),AV={},LOCKS=[],MINE=[],ALL=[],USER=null,PROF=null,ADMIN=false,TPL=null;
 const arr=id=>Array.isArray(id)?id:[id];
 const ICON_GEN='<path d="M32 8l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#d9798c"/><circle cx="48" cy="46" r="4" fill="#f3b9c3"/><circle cx="16" cy="48" r="3" fill="#f3b9c3"/>';
 const GROUPS={hands:'ידיים (בוחרים אחד)',feet:'רגליים (בוחרים אחד)',extra:'תוספת (אפשר לשלב)'};
@@ -332,7 +332,7 @@ onAuthStateChanged(auth,async u=>{
   try{const p=await getDoc(doc(db,'users',u.uid));PROF=p.exists()?p.data():(pendingProf||{name:u.email,phone:''})}catch(e){PROF=pendingProf||{name:u.email,phone:''}}
   unMine=onSnapshot(query(collection(db,'bookings'),where('uid','==',u.uid)),s=>{MINE=s.docs.map(d=>({id:d.id,...d.data()}));render()});
   ADMIN=isAdminMail(u);
-  if(ADMIN)unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  if(ADMIN)unAll=onSnapshot(query(collection(db,'bookings'),where('date','>=',today())),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));ALLERR='';render()},e=>{console.warn(e);ALLERR='לא הצלחנו לטעון את התורים ('+(e.code||'שגיאה')+'). נסי לרענן את הדף.';render()});
  }
  $('#navAdmin').hidden=!isAdminMail(u);
  const f=after;after=null;if(u&&f)f();else show(location.hash.slice(1)||'home');
@@ -448,7 +448,7 @@ function renderAdmin(){
  const rv=$('#range').value;$('#range').innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');if(rv)$('#range').value=rv;$('#range')._sun=sun;
  if(!document.activeElement||!document.activeElement.closest('#days'))$('#days').innerHTML=openDates().map(d=>{const n=ALL.filter(b=>b.date===d).length;return `<div class="day"><div class="row" style="justify-content:space-between"><div><b>${nice(d)}</b> <span class="muted">${n?n+' תורים':'אין תורים עדיין'}</span></div><button class="btn ghost sm" data-close="${d}">סגירת היום</button></div><div class="row" style="margin-top:6px">${AV[d].map((w,k)=>`<span class="win"><input type="time" data-dw="${d}|${k}|f" value="${w.f}"><span>עד</span><input type="time" data-dw="${d}|${k}|t" value="${w.t}"><button class="btn ghost sm" data-rmw="${d}|${k}">הסרה</button></span>`).join('')}</div></div>`}).join('')||'<p class="empty">אין ימים פתוחים. הגדירי שבוע קבוע ולחצי "החלה על התקופה".</p>';
  const bs=[...ALL].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));let last='';
- $('#apptList').innerHTML=bs.map(b=>{const h=b.date!==last?`<h4 style="margin:12px 0 0">${nice(b.date)}</h4>`:'';last=b.date;return h+`<div class="item"><div><span class="t">${b.time}</span> <b>${esc(b.name)}</b> <a class="muted" href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a><div class="muted">${esc(bName(b))} · ${bPrice(b)} · ${b.dur} דק'${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`}).join('')||'<p class="empty">אין תורים קרובים.</p>';
+ $('#apptInfo').textContent=ALLERR||(ALL.length?`${ALL.length} תורים קרובים. מתעדכן לבד כשנקבע תור חדש.`:'');$('#apptList').innerHTML=bs.map(b=>{const h=b.date!==last?`<h4 style="margin:12px 0 0">${nice(b.date)}</h4>`:'';last=b.date;return h+`<div class="item"><div><span class="t">${b.time}</span> <b>${esc(b.name)}</b> <a class="muted" href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a><div class="muted">${esc(bName(b))} · ${bPrice(b)} · ${b.dur} דק'${b.note?' · '+esc(b.note):''}</div></div><button class="btn ghost sm" data-x="${b.id}">ביטול</button></div>`}).join('')||'<p class="empty">אין תורים קרובים.</p>';
  if(!document.activeElement||!document.activeElement.closest('#t-set')){
   if(!EDIT)EDIT=SERV().map(({icon,...s})=>({...s}));renderEdit();
   $('#waIn').value=SET.wa||'';
